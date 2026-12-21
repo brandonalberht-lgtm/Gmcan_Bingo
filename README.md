@@ -4,9 +4,11 @@
 
 ## Música
 
-Pulsa **Música** para reproducir [Credits Song for My Death](https://www.youtube.com/watch?v=urxeNbBc1nk) desde YouTube en bucle. Si hace falta, pulsa ▶ en el video. Puedes pausarlo ahí o cerrarlo con **Detener**. El reproductor se mantiene al cambiar de juego o equipo. **Efectos** controla los sonidos de acierto y error por separado.
+Pulsa **Música** para abrir [Credits Song for My Death](https://www.youtube.com/watch?v=urxeNbBc1nk). Si hace falta, pulsa ▶ en YouTube. Con **Minimizar**, el video queda debajo del tablero sin recargarse. También se minimiza al iniciar un turno. Pulsa **Música** para recuperar los controles o **Detener** para cerrar el reproductor.
 
-La música requiere internet. Si juegas desde un archivo local o el video no carga, usa el enlace de YouTube del panel.
+Para jugar con música sin ningún panel visible, usa **Música → Elegir audio del dispositivo**. Selecciona un archivo de audio y pulsa **Minimizar**. El archivo se reproduce en bucle, se queda en tu dispositivo y se libera al detenerlo. Vuelve a elegirlo si recargas la página.
+
+YouTube requiere internet. Los juegos, los efectos y la reproducción de archivos locales funcionan sin conexión.
 
 ## Juegos
 

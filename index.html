@@ -191,6 +191,22 @@ main.active{padding-top:18px}
  #help i{display:inline-block;font-size:14px;width:24px;line-height:20px}
 }
 @media(max-width:360px){header .row{gap:5px}#music{padding:6px}#music svg{display:none}}
+/* El tablero recupera su tamaño normal. No se mueve el iframe en el DOM. */
+#music[data-active=true]{color:#12200b;background:var(--lime)}
+#soundtrack .musicTools{display:flex;gap:7px;margin:0 0 10px;align-items:center;justify-content:space-between}
+.musicTools button,#localPick,#useYoutube{padding:7px 11px;background:#242638;font-size:13px;border-radius:10px}
+#musicSize{color:var(--lime)}
+#musicStop{color:#ffb3bd}
+#localPick,#useYoutube{width:100%;margin-top:12px}
+#localTrack{width:100%;display:block;margin:12px 0 4px}
+#localTitle{display:block;overflow-wrap:anywhere}
+#musicHint[role=alert]{color:#ffb3bd}
+#layout.docked{display:flex;flex-direction:column}
+.docked #soundtrack{order:2;position:static;align-self:center;width:min(92%,344px);margin:0 auto 22px;padding:9px}
+.docked #soundtrack .musicTools{margin-bottom:8px}
+.docked #soundtrack iframe{min-height:200px;aspect-ratio:1.6}
+.docked #soundtrack .extra{display:none}
+@media(max-width:380px){.musicTools button{font-size:12px;padding:8px}}
 </style>
 </head>
 <body>
@@ -210,10 +226,26 @@ main.active{padding-top:18px}
   <button class="help" id="help" aria-label="Cómo jugar"><i>?</i> Cómo jugar</button></div>
 </header>
 <div id="layout">
-  <aside id="soundtrack" aria-label="Música de YouTube" hidden>
-    <div class="split"><b>Credits Song for My Death</b><a href="https://www.youtube.com/watch?v=urxeNbBc1nk" target="_blank" rel="noopener noreferrer">YouTube ↗</a></div>
-    <div id="video"></div>
-    <p id="musicHint">Si no suena, pulsa ▶ en el video.</p>
+  <aside id="soundtrack" aria-label="Reproductor de música" hidden>
+    <div class="musicTools">
+      <button id="musicSize">Minimizar</button>
+      <button id="musicStop">Detener</button>
+    </div>
+    <div id="youtubePanel">
+      <div class="split extra"><b>Credits Song for My Death</b><a href="https://www.youtube.com/watch?v=urxeNbBc1nk" target="_blank" rel="noopener noreferrer">YouTube ↗</a></div>
+      <div id="video"></div>
+    </div>
+    <div id="localPanel" hidden>
+      <b id="localTitle"></b>
+      <audio id="localTrack" controls loop></audio>
+      <button id="useYoutube">Volver a YouTube</button>
+    </div>
+    <div class="extra">
+      <p id="musicHint" aria-live="polite"></p>
+      <input id="localFile" type="file" accept="audio/*" hidden>
+      <button id="localPick">Elegir audio del dispositivo</button>
+      <p>Con un archivo de audio puedes ocultar todo el panel. El archivo se queda en tu dispositivo.</p>
+    </div>
   </aside>
   <main id="app"></main>
 </div>
@@ -303,28 +335,88 @@ $('audio').onclick=()=>{
     beep(630);
   }catch{$('audio').hidden=true;}
 };
-// Solo se contacta con YouTube cuando alguien activa la música.
+// El reproductor conserva su posición de reproducción entre pantallas y turnos.
 const videoId='urxeNbBc1nk';
-$('music').onclick=()=>{
-  const on=$('soundtrack').hidden;
-  $('soundtrack').hidden=!on;
-  $('layout').classList.toggle('listening',on);
-  $('music').setAttribute('aria-expanded',String(on));
-  $('musicLabel').textContent=on?'Detener':'Música';
-  $('video').replaceChildren();
-  if(!on)return;
+const track=$('localTrack');
+let musicMode='off',mini=false,localUrl=null;
+function sizeMusic(small){
+  mini=small&&musicMode!=='off';
+  const open=musicMode!=='off'&&!mini;
+  const docked=mini&&musicMode==='youtube';
+  $('layout').classList.toggle('listening',open);
+  $('layout').classList.toggle('docked',docked);
+  $('soundtrack').hidden=!open&&!docked;
+  $('music').setAttribute('aria-expanded',String(open));
+  $('music').setAttribute('data-active',String(musicMode!=='off'));
+  $('music').setAttribute('title',open?'Minimizar música':mini?'Mostrar controles de música':'Activar música');
+  $('musicLabel').textContent=open?'Minimizar':'Música';
+  $('musicSize').textContent=mini?'Ampliar':'Minimizar';
+  $('youtubePanel').hidden=musicMode!=='youtube';
+  $('localPanel').hidden=musicMode!=='local';
+  if(mini)$('music').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function releaseLocal(){
+  if(!localUrl)return;
+  track.pause();
+  track.removeAttribute('src');
+  track.load();
+  URL.revokeObjectURL(localUrl);
+  localUrl=null;
+}
+function startYoutube(){
+  releaseLocal();
+  musicMode='youtube';
+  sizeMusic(false);
+  $('musicHint').removeAttribute('role');
   if(location.protocol==='file:'||!navigator.onLine){
-    $('musicHint').textContent='La música requiere internet. Abre la canción con el enlace de YouTube o juega desde GitHub Pages.';
+    $('musicHint').textContent='Para YouTube necesitas internet y la versión web del juego. También puedes elegir un archivo de audio.';
     return;
   }
-  $('musicHint').textContent='Si no suena, pulsa ▶ en el video o abre YouTube ↗.';
+  $('musicHint').textContent='Pulsa ▶ si no suena. Al minimizar, el video queda debajo del juego.';
   const frame=document.createElement('iframe');
   frame.title='Credits Song for My Death · YouTube';
   frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
   frame.referrerPolicy='strict-origin-when-cross-origin';
   frame.src='https://www.youtube-nocookie.com/embed/'+videoId+
     '?autoplay=1&playsinline=1&controls=1&loop=1&playlist='+videoId;
-  $('video').append(frame);
+  $('video').replaceChildren(frame);
+}
+$('music').onclick=()=>{
+  if(musicMode==='off')startYoutube();
+  else sizeMusic(!mini);
+};
+$('musicSize').onclick=()=>sizeMusic(!mini);
+$('musicStop').onclick=()=>{
+  releaseLocal();
+  $('video').replaceChildren();
+  musicMode='off';
+  $('localTitle').textContent='';
+  sizeMusic(false);
+  $('music').focus();
+};
+$('useYoutube').onclick=startYoutube;
+$('localPick').onclick=()=>$('localFile').click();
+$('localFile').onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  e.target.value='';
+  releaseLocal();
+  $('video').replaceChildren();
+  musicMode='local';
+  $('localTitle').textContent=file.name;
+  $('musicHint').removeAttribute('role');
+  $('musicHint').textContent='Pulsa Minimizar para jugar con música de fondo.';
+  sizeMusic(false);
+  const url=URL.createObjectURL(file);
+  localUrl=url;
+  track.src=url;
+  try{await track.play();}
+  catch(err){
+    if(localUrl!==url)return;
+    $('musicHint').setAttribute('role','alert');
+    $('musicHint').textContent=err.name==='NotAllowedError'?'Pulsa ▶ para empezar.':'No se pudo reproducir el archivo. Prueba con un MP3.';
+  }
 };
 function celebrate(){
   return '<div class="confetti" aria-hidden="true">'+repeat(44,i=>
@@ -345,7 +437,7 @@ $('help').onclick=()=>{
   popup(`<h3>Cómo jugar</h3>
     <p><b>Individual.</b> Elige un juego y pulsa «Empezar». Puedes repetirlo para superar tu récord en este navegador.</p>
     <p><b>En grupo.</b> Formen cuatro equipos. Si son 16, cada equipo puede tener cuatro integrantes. Activen «Relevos» para que los cuatro integrantes compartan el turno del equipo. El reloj se detiene al pasar el celular. Sin relevos, juega un representante por turno.</p>
-    <p><b>Música.</b> Pulsa Música para escuchar la canción de YouTube durante los turnos. Puedes pausarla en el video o cerrar el reproductor con Detener. Efectos controla los sonidos de acierto y error.</p>
+    <p><b>Música.</b> Al comenzar el turno, el video baja al pie de la página. Pulsa Música para volver a los controles. Con un audio de tu dispositivo, Minimizar oculta todo el panel y la canción sigue en bucle.</p>
     <p><b>Gana quien sume más puntos.</b> Si empatan, comparten la victoria. Los puntajes nunca bajan de cero.</p>`);
 };
 $('home').onclick=()=>{
@@ -473,6 +565,7 @@ function playerLabel(){
   return group?teams[scores.length]+(legs()>1?' · Persona '+leg+'/4':''):'Individual';
 }
 function begin(){
+  if(musicMode!=='off'&&!mini)sizeMusic(true);
   score=streak=bestStreak=hits=0;leg=level=1;
   playing=true;$('help').hidden=true;
   page('playing',`<section class="play">
