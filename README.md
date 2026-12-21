@@ -2,6 +2,12 @@
 
 [Abre los juegos](https://brandonalberht-lgtm.github.io/Gmcan_Bingo/) o descarga `index.html` y ábrelo en el navegador para jugar sin conexión. Elige turnos de **1, 1½ o 2 minutos**.
 
+## Música
+
+Pulsa **Música** para reproducir [Credits Song for My Death](https://www.youtube.com/watch?v=urxeNbBc1nk) desde YouTube en bucle. Si hace falta, pulsa ▶ en el video. Puedes pausarlo ahí o cerrarlo con **Detener**. El reproductor se mantiene al cambiar de juego o equipo. **Efectos** controla los sonidos de acierto y error por separado.
+
+La música requiere internet. Si juegas desde un archivo local o el video no carga, usa el enlace de YouTube del panel.
+
 ## Juegos
 
 - **Busca parejas**. Memoriza los dibujos al empezar cada tablero. Encuentra 4, 6, 8 y hasta 10 parejas. Las cartas se vuelven a repartir al completar un tablero y el tiempo de memorización disminuye. Cada pareja suma 5 puntos y cada tablero completado suma otros 10.

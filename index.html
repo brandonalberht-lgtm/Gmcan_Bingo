@@ -152,6 +152,45 @@ main.active{padding-top:18px}
 .colors button{width:100%}
 @media(max-width:700px){.options{margin-bottom:15px;gap:10px}.clock{gap:7px;flex-wrap:wrap}.clock>span{font-size:13px}#durations button,#relay{font-size:13px;padding:8px 10px}.task{font-size:14px}.word{font-size:clamp(31px,10vw,54px)}}
 @media(max-height:700px){.task{margin-bottom:7px}.counter{margin:5px 0}.active .play h2{font-size:22px}.feedback{margin-top:5px}.colors{gap:8px}.colors button{max-height:72px}.word{padding:12px 0}.pairs{max-width:min(100%,max(225px,calc(100svh - 275px)))}}
+/* El reproductor permanece montado al cambiar de juego o de turno. */
+#music{display:inline-flex;gap:7px;align-items:center;border-radius:24px;padding:8px 14px;font-size:14px;color:var(--lime);border-color:#ccfb754d}
+#music[aria-expanded=true]{background:var(--lime);color:#152218}
+#music svg{width:16px;height:16px}
+#soundtrack{border-radius:18px;background:#171928;border:1px solid #37394e;padding:12px;align-self:start;overflow:hidden}
+#soundtrack .split{margin-bottom:10px;gap:6px}
+#soundtrack b{font-size:14px}
+#soundtrack a{font-size:13px;color:var(--lime);text-decoration:none;white-space:nowrap}
+#soundtrack a:hover{text-decoration:underline}
+#soundtrack iframe{width:100%;display:block;aspect-ratio:16/9;min-height:200px;border:0;border-radius:10px;background:#080810}
+#soundtrack p{font-size:13px;margin-top:9px}
+@media(min-width:960px){
+ .listening{display:grid;width:min(1360px,94%);margin:auto;grid-template-columns:minmax(0,1fr) clamp(352px,30vw,420px);gap:28px}
+ .listening #soundtrack{grid-area:1/2;position:sticky;top:24px;margin-top:32px}
+ .listening main{grid-area:1/1;width:100%;min-width:0}
+ .listening .hero{flex-wrap:wrap;gap:16px}
+ .listening h1{font-size:clamp(42px,5vw,68px)}
+ .listening .info{padding:18px}
+}
+@media(max-width:959px){
+ #soundtrack{max-width:440px;width:90%;margin:14px auto 0;padding:10px}
+ #soundtrack .split{margin-bottom:7px}
+ .listening main{padding-top:14px}
+ .listening .play h2{display:none}
+ .listening .play .pairs{max-width:min(100%,max(236px,calc(100svh - 490px)))}
+ .listening .word{padding:8px 0;font-size:clamp(33px,8vw,50px)}
+ .listening .colors{gap:8px}
+ .listening .colors button{max-height:65px}
+ .listening .track{margin-bottom:9px}
+ .listening .counter{margin-top:5px}
+ .listening .task{margin-bottom:8px}
+}
+@media(max-width:560px){
+ header{gap:5px;width:94%}header .row{gap:9px}
+ #music{font-size:13px;padding:7px 9px;gap:4px}
+ #help{font-size:0;gap:0;padding:6px 0 6px 4px}
+ #help i{display:inline-block;font-size:14px;width:24px;line-height:20px}
+}
+@media(max-width:360px){header .row{gap:5px}#music{padding:6px}#music svg{display:none}}
 </style>
 </head>
 <body>
@@ -162,10 +201,22 @@ main.active{padding-top:18px}
       <path d="M8 18H16M12 14V22M26 19h.3M30 15h.3" stroke="#101120" stroke-width="3.5" stroke-linecap="round"/>
     </svg>GMCAN<span>ARCADE</span>
   </button>
-  <div class="row"><button id="audio" class="help" aria-label="Activar sonido" aria-pressed="false">Sonido ×</button>
-  <button class="help" id="help"><i>?</i> Cómo jugar</button></div>
+  <div class="row">
+  <button id="music" aria-expanded="false" aria-controls="soundtrack">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v10.4A5 5 0 0 0 6 15c-2.6 0-4.7 1.6-4.7 3.6S3.4 22 6 22s4.5-1.6 4.5-3.7V9L20 6.7v6.6a6 6 0 0 0-2-.3c-2.5 0-4.6 1.5-4.6 3.5S15.5 20 18 20s4.5-1.6 4.5-3.6V1.5Z"/></svg>
+    <span id="musicLabel">Música</span>
+  </button>
+  <button id="audio" class="help" aria-label="Activar efectos" aria-pressed="false">Efectos ×</button>
+  <button class="help" id="help" aria-label="Cómo jugar"><i>?</i> Cómo jugar</button></div>
 </header>
-<main id="app"></main>
+<div id="layout">
+  <aside id="soundtrack" aria-label="Música de YouTube" hidden>
+    <div class="split"><b>Credits Song for My Death</b><a href="https://www.youtube.com/watch?v=urxeNbBc1nk" target="_blank" rel="noopener noreferrer">YouTube ↗</a></div>
+    <div id="video"></div>
+    <p id="musicHint">Si no suena, pulsa ▶ en el video.</p>
+  </aside>
+  <main id="app"></main>
+</div>
 <dialog id="modal"></dialog>
 
 <script>
@@ -246,11 +297,34 @@ $('audio').onclick=()=>{
     audio??=new AudioContext();
     audio.resume();
     sound=!sound;
-    $('audio').textContent=sound?'Sonido ✓':'Sonido ×';
+    $('audio').textContent=sound?'Efectos ✓':'Efectos ×';
     $('audio').setAttribute('aria-pressed',sound);
-    $('audio').setAttribute('aria-label',sound?'Desactivar sonido':'Activar sonido');
+    $('audio').setAttribute('aria-label',sound?'Desactivar efectos':'Activar efectos');
     beep(630);
   }catch{$('audio').hidden=true;}
+};
+// Solo se contacta con YouTube cuando alguien activa la música.
+const videoId='urxeNbBc1nk';
+$('music').onclick=()=>{
+  const on=$('soundtrack').hidden;
+  $('soundtrack').hidden=!on;
+  $('layout').classList.toggle('listening',on);
+  $('music').setAttribute('aria-expanded',String(on));
+  $('musicLabel').textContent=on?'Detener':'Música';
+  $('video').replaceChildren();
+  if(!on)return;
+  if(location.protocol==='file:'||!navigator.onLine){
+    $('musicHint').textContent='La música requiere internet. Abre la canción con el enlace de YouTube o juega desde GitHub Pages.';
+    return;
+  }
+  $('musicHint').textContent='Si no suena, pulsa ▶ en el video o abre YouTube ↗.';
+  const frame=document.createElement('iframe');
+  frame.title='Credits Song for My Death · YouTube';
+  frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+  frame.referrerPolicy='strict-origin-when-cross-origin';
+  frame.src='https://www.youtube-nocookie.com/embed/'+videoId+
+    '?autoplay=1&playsinline=1&controls=1&loop=1&playlist='+videoId;
+  $('video').append(frame);
 };
 function celebrate(){
   return '<div class="confetti" aria-hidden="true">'+repeat(44,i=>
@@ -271,6 +345,7 @@ $('help').onclick=()=>{
   popup(`<h3>Cómo jugar</h3>
     <p><b>Individual.</b> Elige un juego y pulsa «Empezar». Puedes repetirlo para superar tu récord en este navegador.</p>
     <p><b>En grupo.</b> Formen cuatro equipos. Si son 16, cada equipo puede tener cuatro integrantes. Activen «Relevos» para que los cuatro integrantes compartan el turno del equipo. El reloj se detiene al pasar el celular. Sin relevos, juega un representante por turno.</p>
+    <p><b>Música.</b> Pulsa Música para escuchar la canción de YouTube durante los turnos. Puedes pausarla en el video o cerrar el reproductor con Detener. Efectos controla los sonidos de acierto y error.</p>
     <p><b>Gana quien sume más puntos.</b> Si empatan, comparten la victoria. Los puntajes nunca bajan de cero.</p>`);
 };
 $('home').onclick=()=>{
