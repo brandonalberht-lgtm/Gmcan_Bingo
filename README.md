@@ -1,22 +1,19 @@
 # ¡Una más! · GMCAN Arcade
 
-Tres minijuegos para celular o computadora. Se puede abrir `index.html` directamente en el navegador, incluso sin conexión. Incluye todos los estilos, dibujos y scripts.
+[Abre los juegos](https://brandonalberht-lgtm.github.io/Gmcan_Bingo/) o descarga `index.html` y ábrelo en el navegador para jugar sin conexión. Elige turnos de **1, 1½ o 2 minutos**.
 
-| Juego | Duración por turno | Objetivo |
-| --- | --- | --- |
-| Cazabichos | 15 s | Toca el bicho verde y evita al rojo. |
-| Busca parejas | 30 s | Destapa las seis parejas. El tiempo sobrante suma puntos. |
-| Tinta loca | 15 s | Pulsa el color de la tinta aunque la palabra diga otro color. |
+## Juegos
 
-## Para 16 personas
+- **Busca parejas**. Memoriza los dibujos al empezar cada tablero. Encuentra 4, 6, 8 y hasta 10 parejas. Las cartas se vuelven a repartir al completar un tablero y el tiempo de memorización disminuye. Cada pareja suma 5 puntos y cada tablero completado suma otros 10.
+- **Tinta loca**. Sigue la instrucción sobre la palabra. Si ves ROJO en azul, pulsa Azul cuando se pida la tinta y Rojo cuando se pida la palabra. Cada seis aciertos subes un nivel. En los niveles avanzados hay seis colores y los botones cambian de lugar al subir de nivel. Cada acierto suma 1 y cada error resta 1.
 
-1. Formen cuatro equipos de cuatro integrantes y elijan **4 equipos**.
-2. Elijan un juego o pulsen **Sorpréndeme**. Cada equipo tiene un turno en el mismo dispositivo.
-3. Pasen el celular cuando aparezca el puntaje. El tiempo comienza al pulsar **Empezar**.
-4. Al terminar los cuatro turnos verán el resultado. Cambien de representante en cada partida para que participen todos.
+En ambos juegos, cada tercer acierto consecutivo vale el doble. Los errores cortan la racha y el marcador nunca baja de cero. El reloj se detiene al pulsar Pausa o al ocultar la pestaña.
 
-En **Individual**, el navegador guarda el récord de cada juego si el almacenamiento local está disponible. El sonido es opcional. No hay cuentas ni sincronización entre dispositivos.
+## Para jugar entre 16
 
-## GitHub Pages
+1. Formen cuatro equipos de cuatro. Elijan **4 equipos** y activen **Relevos**.
+2. Seleccionen **2:00** para que cada integrante juegue 30 segundos. Elijan el juego y pulsen **Empezar**.
+3. Pasen el celular cuando aparezca el aviso. La persona que recibe el celular pulsa **Estoy listo** para continuar la partida del equipo. El reloj se detiene durante el cambio.
+4. Tras los cuatro equipos, el marcador muestra quién ganó o si hubo empate. Son 8 minutos de juego efectivo.
 
-En Settings → Pages, selecciona Deploy from a branch, rama `main` y carpeta `/(root)`. Guarda los cambios.
+Sin relevos, cada equipo juega un turno completo. En modo individual, el navegador guarda un récord por juego y duración si el almacenamiento local está disponible. El sonido es opcional. Todos juegan en el mismo dispositivo.
